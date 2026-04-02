@@ -7,9 +7,10 @@ def test_cli_main_uses_sdk_client(monkeypatch):
     calls = {"json": 0, "csv": 0}
 
     class FakeClient:
-        def __init__(self, corpid, corpsecret, timeout=20):
+        def __init__(self, corpid, corpsecret, timeout=20, proxy=None):
             assert corpid == "ww"
             assert corpsecret == "sec"
+            assert proxy == "http://proxy.example.com:8080"
 
         def fetch_records_to_json(self, **kwargs):
             calls["json"] += 1
@@ -31,6 +32,8 @@ def test_cli_main_uses_sdk_client(monkeypatch):
             "doc",
             "--sheet-id",
             "sheet",
+            "--proxy",
+            "http://proxy.example.com:8080",
             "--output",
             "out.json",
             "--format",

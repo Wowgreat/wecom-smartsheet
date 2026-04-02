@@ -303,6 +303,19 @@ except WeComAPIError as e:
 wecom-smartsheet-fetch --help
 ```
 
+If you need the CLI to use a fixed outbound proxy, pass `--proxy`:
+
+```bash
+wecom-smartsheet-fetch \
+  --corpid your_corpid \
+  --corpsecret your_corpsecret \
+  --docid your_docid \
+  --sheet-id your_sheet_id \
+  --proxy http://proxy.example.com:8080 \
+  --output output.json \
+  --format json
+```
+
 ---
 
 ## 📝 更新日志
@@ -370,3 +383,37 @@ A: 请遵守企业微信 API 的调用频率限制，建议在批量操作时适
 ---
 
 **如有问题或建议，欢迎提交 Issue！** 🚀
+
+---
+
+## Proxy Support
+
+If your WeCom SmartSheet API access depends on an IP allowlist, you can route SDK traffic through a fixed outbound HTTP proxy instead of repeatedly maintaining the caller machine IP.
+
+```python
+from wecom_smartsheet import WeComSmartSheetClient
+
+client = WeComSmartSheetClient(
+    corpid="your_corpid",
+    corpsecret="your_corpsecret",
+    proxy="http://proxy.example.com:8080",
+)
+```
+
+All token requests and SmartSheet API calls will reuse the same proxy configuration.
+
+Advanced users can also inject a custom opener:
+
+```python
+import urllib.request
+
+custom_opener = urllib.request.build_opener(
+    urllib.request.ProxyHandler({"http": "http://proxy.example.com:8080"})
+)
+
+client = WeComSmartSheetClient(
+    corpid="your_corpid",
+    corpsecret="your_corpsecret",
+    url_opener=custom_opener,
+)
+```

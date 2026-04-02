@@ -27,6 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-pages", type=int, default=100, help="Max pages to fetch")
     parser.add_argument("--pause-seconds", type=float, default=0.05, help="Pause between pages")
     parser.add_argument("--timeout", type=int, default=20, help="HTTP timeout in seconds")
+    parser.add_argument("--proxy", default=None, help="Optional HTTP/HTTPS proxy URL")
     parser.add_argument("--output", required=True, help="Output file path")
     parser.add_argument(
         "--format",
@@ -52,6 +53,7 @@ def main() -> int:
             corpid=args.corpid,
             corpsecret=args.corpsecret,
             timeout=args.timeout,
+            proxy=args.proxy,
         )
         fetch_kwargs = {
             "docid": args.docid,

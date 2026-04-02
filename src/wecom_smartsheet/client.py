@@ -18,18 +18,37 @@ class WeComAPIError(RuntimeError):
 
 
 class WeComSmartSheetClient:
-    def __init__(self, corpid: str, corpsecret: str, timeout: int = 20) -> None:
+    def __init__(
+        self,
+        corpid: str,
+        corpsecret: str,
+        timeout: int = 20,
+        proxy: Optional[str] = None,
+        url_opener: Optional[Any] = None,
+    ) -> None:
         if timeout <= 0:
             raise ValueError("timeout must be > 0")
+        if proxy == "":
+            raise ValueError("proxy must be non-empty")
         self.corpid = corpid
         self.corpsecret = corpsecret
         self.timeout = timeout
+        self.proxy = proxy
         self._access_token: Optional[str] = None
+        self._url_opener = url_opener or self._build_url_opener(proxy)
+
+    @staticmethod
+    def _build_url_opener(proxy: Optional[str]) -> Any:
+        if proxy:
+            return urllib.request.build_opener(
+                urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+            )
+        return urllib.request.build_opener()
 
     def _http_get_json(self, url: str, timeout: int) -> Dict[str, Any]:
         req = urllib.request.Request(url=url, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with self._url_opener.open(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             raise WeComAPIError(f"HTTP {exc.code}: {exc.reason}") from exc
@@ -45,7 +64,7 @@ class WeComSmartSheetClient:
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with self._url_opener.open(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             raise WeComAPIError(f"HTTP {exc.code}: {exc.reason}") from exc
